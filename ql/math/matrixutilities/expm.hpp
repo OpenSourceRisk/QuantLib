@@ -39,6 +39,20 @@ namespace QuantLib {
 
     //! returns the matrix exponential exp(t*M)
     Matrix Expm(const Matrix& M, Real t=1.0, Real tol=QL_EPSILON);
+
+    //! return J(t) defined by dJ(t) = M(t)J(t)dt, with J(t0) = J0, t > t0
+    Matrix Expm(const std::function<Matrix(Real)>& M,
+                Real t0,
+                Real t,
+                const Matrix& J0,
+                Real tol = QL_EPSILON);
+
+    //! return J(t) defined by dJ(t) = J(t)M(t)dt, with J(t0) = J0, t > t0
+    Matrix Expm_t(const std::function<Matrix(Real)>& M,
+                  Real t0,
+                  Real t,
+                  const Matrix& J0,
+                  Real tol = QL_EPSILON);
 }
 
 #endif
