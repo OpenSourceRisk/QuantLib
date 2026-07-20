@@ -124,7 +124,7 @@ namespace QuantLib {
 
     Matrix
     Expm_t(const std::function<Matrix(Real)>& M, Real t, Real t0, const Matrix& J0, Real tol) {
-        const Size n = J0.rows()2;
+        const Size n = J0.rows();
 
         AdaptiveRungeKutta<> rk(tol);
         AdaptiveRungeKutta<>::OdeFct odeFct = MatrixVectorProductFct3(M);
