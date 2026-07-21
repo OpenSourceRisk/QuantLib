@@ -87,11 +87,11 @@ namespace QuantLib {
         };
     }
 
-    Matrix Expm(const Matrix& M, Real t, Real tol) {
+    Matrix Expm(const Matrix& M, Real t, Real tol, Real h1, Real hmin) {
         const Size n = M.rows();
         QL_REQUIRE(n == M.columns(), "Expm expects a square matrix");
 
-        AdaptiveRungeKutta<> rk(tol);
+        AdaptiveRungeKutta<> rk(tol, h1, hmin);
         AdaptiveRungeKutta<>::OdeFct odeFct = MatrixVectorProductFct(M);
 
         Matrix result(n, n);
@@ -105,10 +105,16 @@ namespace QuantLib {
         return result;
     }
 
-    Matrix Expm(const std::function<Matrix(Real)>& M, Real t0, Real t, const Matrix& J0, Real tol) {
+    Matrix Expm(const std::function<Matrix(Real)>& M,
+                Real t0,
+                Real t,
+                const Matrix& J0,
+                Real tol,
+                Real h1,
+                Real hmin) {
         const Size n = J0.rows();
 
-        AdaptiveRungeKutta<> rk(tol);
+        AdaptiveRungeKutta<> rk(tol, h1, hmin);
         AdaptiveRungeKutta<>::OdeFct odeFct = MatrixVectorProductFct2(M);
 
         Matrix result(n, n);
@@ -122,11 +128,16 @@ namespace QuantLib {
         return result;
     }
 
-    Matrix
-    Expm_t(const std::function<Matrix(Real)>& M, Real t, Real t0, const Matrix& J0, Real tol) {
+    Matrix Expm_t(const std::function<Matrix(Real)>& M,
+                  Real t,
+                  Real t0,
+                  const Matrix& J0,
+                  Real tol,
+                  Real h1,
+                  Real hmin) {
         const Size n = J0.rows();
 
-        AdaptiveRungeKutta<> rk(tol);
+        AdaptiveRungeKutta<> rk(tol, h1, hmin);
         AdaptiveRungeKutta<>::OdeFct odeFct = MatrixVectorProductFct3(M);
 
         Matrix result(n, n);
