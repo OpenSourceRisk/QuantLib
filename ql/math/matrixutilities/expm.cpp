@@ -129,8 +129,8 @@ namespace QuantLib {
     }
 
     Matrix Expm_t(const std::function<Matrix(Real)>& M,
-                  Real t,
                   Real t0,
+                  Real t,
                   const Matrix& J0,
                   Real tol,
                   Real h1,
