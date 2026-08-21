@@ -30,6 +30,8 @@
 #include <ql/handle.hpp>
 #include <ql/optional.hpp>
 
+#include <variant>
+
 namespace QuantLib {
 
     //! Discounting engine for swaps
@@ -41,8 +43,9 @@ namespace QuantLib {
         DiscountingSwapEngine(
             Handle<YieldTermStructure> discountCurve = Handle<YieldTermStructure>(),
             const ext::optional<bool>& includeSettlementDateFlows = ext::nullopt,
-            Date settlementDate = Date(),
-            Date npvDate = Date(),
+            std::variant<std::monostate, Date, Period> settlementDate = {},
+            std::variant<std::monostate, Date, Period> npvDate = {},
+            const Calendar& settlementCalendar = {},
             const Handle<Quote>& npvFxConversion = {});
         void calculate() const override;
         Handle<YieldTermStructure> discountCurve() const {
@@ -51,7 +54,8 @@ namespace QuantLib {
       private:
         Handle<YieldTermStructure> discountCurve_;
         ext::optional<bool> includeSettlementDateFlows_;
-        Date settlementDate_, npvDate_;
+        std::variant<std::monostate, Date, Period> settlementDate_, npvDate_;
+        Calendar settlementCalendar_;
         Handle<Quote> npvFxConversion_;
     };
 
