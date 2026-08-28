@@ -58,6 +58,10 @@ namespace QuantLib {
 
         /*! \deprecated Use Index::timeSeries instead.
                         Deprecated in version 1.37.
+            IMPORTANT:
+            Dont move this method to private section as we need it in ORE to
+            access the timeseries of an index by its name. At some points we
+            have only the names as string and not the index object itself.
         */
         [[deprecated("Use Index::timeSeries instead")]]
         const TimeSeries<Real>& getHistory(const std::string& name) const;
@@ -68,14 +72,21 @@ namespace QuantLib {
         [[deprecated("Use Index::clearFixings instead")]]
         void clearHistory(const std::string& name);
 
-        /*! \deprecated Use Index::hasHistoricalFixing instead.
-                        Deprecated in version 1.37.
-        */
-        [[deprecated("Use Index::hasHistoricalFixing instead")]]
-        bool hasHistoricalFixing(const std::string& name, const Date& fixingDate) const;
-
+          /*! \deprecated Use Index::hasHistoricalFixing instead.
+                          Deprecated in version 1.37.
+            IMPORTANT:
+            Dont move this method to private section as we need it in ORE to
+            check if a fixing exists for an index by its name. At some points we
+            have only the names as string and not the index object itself.
+          */
+          [[deprecated("Use Index::hasHistoricalFixing instead")]]
+          bool hasHistoricalFixing(const std::string& name, const Date& fixingDate) const;
         /*! \deprecated Use Index::addFixings instead.
                         Deprecated in version 1.37.
+            IMPORTANT:
+            Dont move this method to private section as we need it in ORE to
+            set a fixng history, the suggested Index::addFixings would have a
+            performance impact.
         */
         [[deprecated("Use Index::addFixings instead")]]
         void setHistory(const std::string& name, TimeSeries<Real> history);
