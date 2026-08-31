@@ -121,6 +121,8 @@ namespace QuantLib {
         virtual void setParams(const Array& params);
         Integer functionEvaluation() const { return functionEvaluation_; }
 
+        const std::vector<Parameter>& arguments() const { return arguments_; }
+
       protected:
         virtual void generateArguments() {}
         std::vector<Parameter> arguments_;
