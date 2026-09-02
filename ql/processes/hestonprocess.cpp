@@ -487,7 +487,10 @@ namespace QuantLib {
 
                 if (discretization_ == QuadraticExponentialMartingale) {
                     // martingale correction
-                    QL_REQUIRE(A < 1/(2*a), "illegal value");
+                    QL_REQUIRE(A < 1 / (2 * a),
+                               "illegal value (v0=" << v0() << ", rho=" << rho() << ", kappa= "
+                                                    << kappa() << ", theta= " << theta()
+                                                    << ", sigma=" << sigma() << ")");
                     k0 = -A*b2*a/(1-2*A*a)+0.5*std::log(1-2*A*a)
                          -(k1+0.5*k3)*x0[1];
                 }
@@ -501,7 +504,10 @@ namespace QuantLib {
 
                 if (discretization_ == QuadraticExponentialMartingale) {
                     // martingale correction
-                    QL_REQUIRE(A < beta, "illegal value");
+                    QL_REQUIRE(A < beta, "illegal value (v0=" << v0() << ", rho=" << rho()
+                                                              << ", kappa= " << kappa()
+                                                              << ", theta= " << theta()
+                                                              << ", sigma=" << sigma() << ")");
                     k0 = -std::log(p+beta*(1-p)/(beta-A))-(k1+0.5*k3)*x0[1];
                 }
                 retVal[1] = ((u <= p) ? Real(0.0) : std::log((1-p)/(1-u))/beta);
