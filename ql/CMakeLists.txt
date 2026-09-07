@@ -2442,7 +2442,7 @@ if (QL_USE_PCH)
             $<BUILD_INTERFACE:<ql/indexes/interestrateindex.hpp$<ANGLE-R>>
             $<BUILD_INTERFACE:<ql/math/array.hpp$<ANGLE-R>>
             $<BUILD_INTERFACE:<ql/math/interpolations/cubicinterpolation.hpp$<ANGLE-R>>
-            $<BUILD_INTERFACE:<ql/math/matrix.hpp$<ANGLE-R>,>
+            $<BUILD_INTERFACE:<ql/math/matrix.hpp$<ANGLE-R>>
             $<BUILD_INTERFACE:<ql/methods/finitedifferences/operators/fdmlinearop.hpp$<ANGLE-R>>
             $<BUILD_INTERFACE:<ql/patterns/observable.hpp$<ANGLE-R>>
             $<BUILD_INTERFACE:<ql/qldefines.hpp$<ANGLE-R>>
