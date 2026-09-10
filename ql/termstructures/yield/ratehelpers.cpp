@@ -824,7 +824,7 @@ namespace QuantLib {
     : RelativeDateRateHelper(indexFraction), tenor_(tenor), bmaSettlementDays_(bmaSettlementDays),
       bmaCalendar_(bmaCalendar), bmaPeriod_(bmaPeriod), bmaConvention_(bmaConvention),
       bmaDayCount_(bmaDayCount), bmaIndex_(bmaIndex), bmaPaymentCalendar_(bmaPaymentCalendar),
-      bmaPaymentConvention_(Following), bmaPaymentLag_(0),
+    bmaPaymentConvention_(bmaPaymentConvention), bmaPaymentLag_(bmaPaymentLag),
       indexSettlementDays_(indexSettlementDays), indexPaymentPeriod_(indexPaymentPeriod),
       indexConvention_(indexConvention), index_(index), indexPaymentCalendar_(indexPaymentCalendar),
       indexPaymentConvention_(indexPaymentConvention), indexPaymentLag_(indexPaymentLag),
