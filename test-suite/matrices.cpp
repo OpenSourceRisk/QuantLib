@@ -848,6 +848,28 @@ BOOST_AUTO_TEST_CASE(testOperators) {
     QL_CHECK_CLOSE_MATRIX(rvalue_real_quotient, scalar_quotient);
 }
 
+BOOST_AUTO_TEST_CASE(testAxpy) {
+
+    BOOST_TEST_MESSAGE("Testing fused matrix-vector multiplication and addition...");
+
+    const Matrix m = {
+        {1.0, 2.0, 3.0},
+        {4.0, 5.0, 6.0}
+    };
+    const Array a = {2.0, -1.0, 0.5};
+    const Array b = {10.0, -2.0};
+    const Array expected = {13.0, 10.0};
+
+    BOOST_CHECK_EQUAL(axpy(m, a, 2.0, b), expected);
+    BOOST_CHECK_EQUAL(b, Array({10.0, -2.0}));
+
+    Array movable = b;
+    const Real* data = movable.begin();
+    const Array result = axpy(m, a, 2.0, std::move(movable));
+    BOOST_CHECK_EQUAL(result, expected);
+    BOOST_CHECK_EQUAL(result.begin(), data);
+}
+
 namespace MatrixTests {
     Matrix createTestCorrelationMatrix(Size n) {
         Matrix rho(n, n);
