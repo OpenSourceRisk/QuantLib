@@ -30,7 +30,6 @@
 #include <ql/utilities/steppingiterator.hpp>
 #include <initializer_list>
 #include <iterator>
-#include <numeric>
 
 #include <boost/serialization/version.hpp>
 #include <boost/serialization/serialization.hpp>
@@ -216,10 +215,6 @@ namespace QuantLib {
     Array operator*(const Array&, const Matrix&);
     /*! \relates Matrix */
     Array operator*(const Matrix&, const Array&);
-    /*! \relates Matrix */
-    Array axpy(const Matrix&, const Array&, Real, Array&&);
-    /*! \relates Matrix */
-    Array axpy(const Matrix&, const Array&, Real, const Array&);
     /*! \relates Matrix */
     Matrix operator*(const Matrix&, const Matrix&);
 
@@ -708,26 +703,6 @@ namespace QuantLib {
             result[i] =
                 std::inner_product(v.begin(),v.end(),m.row_begin(i),Real(0.0));
         return result;
-    }
-
-    inline Array axpy(const Matrix& m, const Array& a, Real l, Array&& b) {
-        QL_REQUIRE(a.size() == m.columns(),
-                   "vector and matrix with different sizes ("
-                   << a.size() << ", " << m.rows() << "x" << m.columns()
-                   << ") cannot be multiplied");
-        QL_REQUIRE(b.size() == m.rows(),
-                   "matrix and result vector with different sizes ("
-                   << m.rows() << "x" << m.columns() << ", " << b.size()
-                   << ") cannot be added");
-        Array result = std::move(b);
-        for (Size i = 0; i < result.size(); ++i)
-            result[i] +=
-                std::inner_product(a.begin(), a.end(), m.row_begin(i), Real(0.0)) * l;
-        return result;
-    }
-
-    inline Array axpy(const Matrix& m, const Array& a, Real l, const Array& b) {
-        return axpy(m, a, l, Array(b));
     }
 
     inline Matrix operator*(const Matrix& m1, const Matrix& m2) {
