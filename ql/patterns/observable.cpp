@@ -21,9 +21,89 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
 
 #include <ql/patterns/observable.hpp>
 
-#ifndef QL_ENABLE_THREAD_SAFE_OBSERVER_PATTERN
-
 namespace QuantLib {
+
+    namespace {
+
+        class FinalizerGuard {
+        public:
+            explicit FinalizerGuard(bool& flag) : flag_(flag) {
+                flag_ = true;
+            }
+
+            ~FinalizerGuard() {
+                flag_ = false;
+            }
+
+        private:
+            bool& flag_;
+        };
+
+    } // namespace
+
+    void ObservableSettings::beginNotification() {
+        ++notificationState().depth;
+    }
+
+    void ObservableSettings::endNotification() {
+
+        auto& state = notificationState();
+        QL_REQUIRE(state.depth > 0, "ObservableSettings: invalid notification depth.");
+        --state.depth;
+
+        // Run finalizers only after the outermost notification has completed.
+        if (state.depth == 0 && !state.runningFinalizers)
+            runNotificationFinalizers();
+    }
+
+    void ObservableSettings::registerNotificationFinalizer(
+        const ext::shared_ptr<NotificationFinalizer::Proxy>& finalizerProxy) {
+
+        auto& state = notificationState();
+        state.finalizers.insert(finalizerProxy);
+        if (state.depth == 0 && !state.runningFinalizers)
+            runNotificationFinalizers();
+    }
+
+    void ObservableSettings::runNotificationFinalizers() {
+
+        auto& state = notificationState();
+        FinalizerGuard guard(state.runningFinalizers);
+
+        bool successful = true;
+        std::string errMsg;
+
+        // A finalizer can trigger another notification cascade which registers additional finalizers.
+        // Process those in another pass rather than recursively re-entering runNotificationFinalizers().
+        while (!state.finalizers.empty()) {
+
+            finalizer_set_type finalizers = std::move(state.finalizers);
+            state.finalizers.clear();
+
+            for (const auto& finalizer : finalizers) {
+                try {
+                    finalizer->finalizeNotification();
+                } catch (std::exception& e) {
+                    successful = false;
+                    if (errMsg.empty())
+                        errMsg = e.what();
+                } catch (...) {
+                    successful = false;
+                }
+            }
+
+        }
+
+        QL_ENSURE(successful, "could not finalize one or more observers: " << errMsg);
+    }
+
+    void Observer::registerNotificationFinalizer() {
+        auto* finalizer = dynamic_cast<NotificationFinalizer*>(this);
+        QL_REQUIRE(finalizer, "observer is not a NotificationFinalizer");
+        ObservableSettings::instance().registerNotificationFinalizer(finalizer->proxy());
+    }
+
+#ifndef QL_ENABLE_THREAD_SAFE_OBSERVER_PATTERN
 
     void ObservableSettings::enableUpdates() {
         updatesEnabled_  = true;
@@ -58,15 +138,20 @@ namespace QuantLib {
 
     }
 
+    ObservableSettings::NotificationState& ObservableSettings::notificationState() {
+        return notificationState_;
+    }
 
     void Observable::notifyObservers() {
-        if (!ObservableSettings::instance().updatesEnabled()) {
+        auto& settings = ObservableSettings::instance();
+        if (!settings.updatesEnabled()) {
             // if updates are only deferred, flag this for later notification
             // these are held centrally by the settings singleton
-            ObservableSettings::instance().registerDeferredObservers(observers_);
+            settings.registerDeferredObservers(observers_);
         } else if (!observers_.empty()) {
             bool successful = true;
             std::string errMsg;
+            settings.beginNotification();
             for (auto* observer : observers_) {
                 try {
                     observer->update();
@@ -84,18 +169,15 @@ namespace QuantLib {
                     successful = false;
                 }
             }
+            settings.endNotification();
             QL_ENSURE(successful,
                   "could not notify one or more observers: " << errMsg);
         }
     }
 
-}
-
 #else
 
 #include <boost/signals2/signal_type.hpp>
-
-namespace QuantLib {
 
     namespace detail {
 
@@ -177,10 +259,26 @@ namespace QuantLib {
     }
 
     void Observable::notifyObservers() {
+
+        // Helper lambda that performs the notification and inrements / decrements the depth counter.
+        auto notify = [&]() {
+            settings.beginNotification();
+            try {
+                sig_->operator()();
+            } catch (...) {
+                try {
+                    settings.endNotification();
+                } catch (...) {
+                    // Ignore exceptions from endNotification() and keep the original exception from sig_->operator()()
+                }
+                throw;
+            }
+            settings.endNotification();
+        };
+
         if (ObservableSettings::instance().updatesEnabled()) {
-            sig_->operator()();
-        }
-        else {
+            notify();
+        } else {
             bool updatesEnabled = false;
             {
                 std::lock_guard<std::mutex> sLock(ObservableSettings::instance().mutex_);
@@ -193,7 +291,7 @@ namespace QuantLib {
             }
 
             if (updatesEnabled)
-                sig_->operator()();
+                notify();
         }
     }
 
@@ -206,6 +304,13 @@ namespace QuantLib {
         // register with this object
     }
 
+    ObservableSettings::NotificationState& ObservableSettings::notificationState() {
+        static thread_local NotificationState state;
+        return state;
+    }
+
 }
 
 #endif
+
+} // namespace QuantLib
