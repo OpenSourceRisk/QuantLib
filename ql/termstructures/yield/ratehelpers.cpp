@@ -78,8 +78,10 @@ namespace QuantLib {
                                          const std::variant<Real, Handle<Quote>>& convAdj,
                                          Futures::Type type,
                                          Pillar::Choice pillarChoice,
-                                         const Date& customPillarDate)
-    : RateHelper(price), convAdj_(handleFromVariant(convAdj)), pillarChoice_(pillarChoice) {
+                                         const Date& customPillarDate,
+                                         bool allowCustomPillarAfterLatestRelevantDate)
+    : RateHelper(price), convAdj_(handleFromVariant(convAdj)), pillarChoice_(pillarChoice),
+      allowCustomPillarAfterLatestRelevantDate_(allowCustomPillarAfterLatestRelevantDate) {
         CheckDate(iborStartDate, type);
 
         earliestDate_ = iborStartDate;
@@ -102,8 +104,10 @@ namespace QuantLib {
                                          const std::variant<Real, Handle<Quote>>& convAdj,
                                          Futures::Type type,
                                          Pillar::Choice pillarChoice,
-                                         const Date& customPillarDate)
-    : RateHelper(price), convAdj_(handleFromVariant(convAdj)), pillarChoice_(pillarChoice) {
+                                         const Date& customPillarDate,
+                                         bool allowCustomPillarAfterLatestRelevantDate)
+    : RateHelper(price), convAdj_(handleFromVariant(convAdj)), pillarChoice_(pillarChoice),
+      allowCustomPillarAfterLatestRelevantDate_(allowCustomPillarAfterLatestRelevantDate) {
         CheckDate(iborStartDate, type);
 
         const auto determineMaturityDate =
@@ -155,8 +159,10 @@ namespace QuantLib {
                                          const std::variant<Real, Handle<Quote>>& convAdj,
                                          Futures::Type type,
                                          Pillar::Choice pillarChoice,
-                                         const Date& customPillarDate)
-    : RateHelper(price), convAdj_(handleFromVariant(convAdj)), pillarChoice_(pillarChoice) {
+                                         const Date& customPillarDate,
+                                         bool allowCustomPillarAfterLatestRelevantDate)
+    : RateHelper(price), convAdj_(handleFromVariant(convAdj)), pillarChoice_(pillarChoice),
+      allowCustomPillarAfterLatestRelevantDate_(allowCustomPillarAfterLatestRelevantDate) {
         CheckDate(iborStartDate, type);
 
         earliestDate_ = iborStartDate;
@@ -190,10 +196,12 @@ namespace QuantLib {
                 "pillar date (" << pillarDate_ << ") must be later "
                 "than or equal to the instrument's earliest date (" <<
                 earliestDate_ << ")");
-            QL_REQUIRE(pillarDate_ <= latestRelevantDate_,
-                "pillar date (" << pillarDate_ << ") must be before "
-                "or equal to the instrument's latest relevant date (" <<
-                latestRelevantDate_ << ")");
+            if (!allowCustomPillarAfterLatestRelevantDate_) {
+                QL_REQUIRE(pillarDate_ <= latestRelevantDate_,
+                    "pillar date (" << pillarDate_ << ") must be before "
+                    "or equal to the instrument's latest relevant date (" <<
+                    latestRelevantDate_ << ")");
+            }
             break;
           default:
             QL_FAIL("unknown Pillar::Choice(" << Integer(pillarChoice_) << ")");
