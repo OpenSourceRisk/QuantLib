@@ -31,7 +31,7 @@ namespace QuantLib {
                          underlying->nominal(),
                          underlying->accrualStartDate(),
                          underlying->accrualEndDate(),
-                         underlying->fixingDays(),
+                         Null<Natural>(),
                          underlying->index(),
                          underlying->gearing(),
                          underlying->spread(),
