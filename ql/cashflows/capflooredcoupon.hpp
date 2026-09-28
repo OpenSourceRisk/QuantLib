@@ -73,6 +73,8 @@ namespace QuantLib {
         //@{
         Rate rate() const override;
         Rate convexityAdjustment() const override;
+        Date fixingDate() const override;
+        Natural fixingDays() const override;
         //@}
         //! cap
         Rate cap() const;

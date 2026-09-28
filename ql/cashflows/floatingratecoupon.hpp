@@ -97,7 +97,7 @@ namespace QuantLib {
         //! floating index
         const ext::shared_ptr<InterestRateIndex>& index() const;
         //! fixing days
-        Natural fixingDays() const;
+        virtual Natural fixingDays() const;
         //! fixing date
         virtual Date fixingDate() const;
         //! index gearing, i.e. multiplicative coefficient for the index
