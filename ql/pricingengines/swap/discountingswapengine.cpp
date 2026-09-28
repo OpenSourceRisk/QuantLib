@@ -46,6 +46,8 @@ namespace QuantLib {
         struct overloaded : Ts... {
             using Ts::operator()...;
         };
+        template <class... Ts>
+        overloaded(Ts...) -> overloaded<Ts...>;
         void setDate(Date& d,
                      const std::variant<std::monostate, Date, Period>& p,
                      const Date& ref,
