@@ -73,6 +73,8 @@ namespace QuantLib {
         //@{
         Rate rate() const override;
         Rate convexityAdjustment() const override;
+        Date fixingDate() const override;
+        Natural fixingDays() const override;
         //@}
         //! cap
         Rate cap() const;
@@ -122,6 +124,29 @@ namespace QuantLib {
                   BusinessDayConvention fixingConvention = Preceding)
         : CappedFlooredCoupon(ext::shared_ptr<FloatingRateCoupon>(new
             IborCoupon(paymentDate, nominal, startDate, endDate, fixingDays,
+                       index, gearing, spread, refPeriodStart, refPeriodEnd,
+                       dayCounter, isInArrears, exCouponDate,
+                       fixingConvention)), cap, floor) {}
+
+        CappedFlooredIborCoupon(
+                  const Date& paymentDate,
+                  Real nominal,
+                  const Date& startDate,
+                  const Date& endDate,
+                  const Date& fixingDate,
+                  const ext::shared_ptr<IborIndex>& index,
+                  Real gearing = 1.0,
+                  Spread spread = 0.0,
+                  Rate cap = Null<Rate>(),
+                  Rate floor = Null<Rate>(),
+                  const Date& refPeriodStart = Date(),
+                  const Date& refPeriodEnd = Date(),
+                  const DayCounter& dayCounter = DayCounter(),
+                  bool isInArrears = false,
+                  const Date& exCouponDate = Date(),
+                  BusinessDayConvention fixingConvention = Preceding)
+        : CappedFlooredCoupon(ext::shared_ptr<FloatingRateCoupon>(new
+            IborCoupon(paymentDate, nominal, startDate, endDate, fixingDate,
                        index, gearing, spread, refPeriodStart, refPeriodEnd,
                        dayCounter, isInArrears, exCouponDate,
                        fixingConvention)), cap, floor) {}
