@@ -54,6 +54,8 @@ namespace QuantLib {
         Rate effectiveCap() const;
         //! effective floor
         Rate effectiveFloor() const;
+        Date fixingDate() const override;
+        Natural fixingDays() const override;
 
         //! Visitability
         void accept(AcyclicVisitor&) override;

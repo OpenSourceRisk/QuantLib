@@ -28,7 +28,7 @@ namespace QuantLib {
         : FloatingRateCoupon(
               underlying->date(), underlying->nominal(),
               underlying->accrualStartDate(), underlying->accrualEndDate(),
-              underlying->fixingDays(), underlying->index(),
+              underlying->fixingDate(), underlying->index(),
               underlying->gearing(), underlying->spread(),
               underlying->referencePeriodStart(),
               underlying->referencePeriodEnd(), underlying->dayCounter(),
@@ -111,6 +111,14 @@ namespace QuantLib {
 
     bool StrippedCappedFlooredCoupon::isCollar() const {
         return isCap() && isFloor();
+    }
+
+    Date StrippedCappedFlooredCoupon::fixingDate() const {
+        return underlying_->fixingDate();
+    }
+
+    Natural StrippedCappedFlooredCoupon::fixingDays() const {
+        return underlying_->fixingDays();
     }
 
     void StrippedCappedFlooredCoupon::setPricer(
