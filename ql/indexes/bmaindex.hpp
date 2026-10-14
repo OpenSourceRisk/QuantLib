@@ -40,8 +40,7 @@ namespace QuantLib {
     class BMAIndex : public InterestRateIndex {
       public:
         explicit BMAIndex(Handle<YieldTermStructure> h = {});
-        BMAIndex(Handle<YieldTermStructure> h, const Calendar& fixingCalendar, const DayCounter& dayCounter,
-                 Natural fixingDays = 1);
+        BMAIndex(Handle<YieldTermStructure> h, const Calendar& fixingCalendar, const DayCounter& dayCounter);
         //! \name Index interface
         //@{
         /*! BMA is fixed weekly on Wednesdays.
