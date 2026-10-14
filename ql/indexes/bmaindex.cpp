@@ -41,12 +41,11 @@ namespace QuantLib {
     }
 
     BMAIndex::BMAIndex(Handle<YieldTermStructure> h)
-    : InterestRateIndex("BMA",
-                        1 * Weeks,
-                        1,
-                        USDCurrency(),
-                        UnitedStates(UnitedStates::GovernmentBond),
-                        ActualActual(ActualActual::ISDA)),
+    : BMAIndex(std::move(h), UnitedStates(UnitedStates::GovernmentBond), ActualActual(ActualActual::ISDA)) {}
+
+    BMAIndex::BMAIndex(Handle<YieldTermStructure> h, const Calendar& fixingCalendar, const DayCounter& dayCounter,
+                       Natural fixingDays)
+    : InterestRateIndex("BMA", 1 * Weeks, fixingDays, USDCurrency(), fixingCalendar, dayCounter),
       termStructure_(std::move(h)) {
         registerWith(termStructure_);
     }
