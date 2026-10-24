@@ -48,18 +48,16 @@ namespace QuantLib {
                     times_.push_back(t);
                     dts_.push_back(dt);
                 }
-                if (data_.size() == timeSteps_)
-                    ready_ = true;
             }
+            if (data_.size() == timeSteps_)
+                ready_ = true;
         }
         const U& get(const Real t, const Real dt = 0.0) const {
-            QL_REQUIRE(ready_, "PathIndependentCache::get(): cache not ready.");
-            // usually one or zero increments, so no need to search smarter
-            while (timeStep_ < times_.size() && t != times_[timeStep_]) {
+            if (t != times_[timeStep_]) {
                 ++timeStep_;
+                if (timeStep_ == timeSteps_)
+                    timeStep_ = 0;
             }
-            if (timeStep_ == times_.size())
-                timeStep_ = 0;
             QL_REQUIRE(t == times_[timeStep_] && dt == dts_[timeStep_],
                        "PathIndependentCache::get("
                            << t << "," << dt << ") at time step " << timeStep_
