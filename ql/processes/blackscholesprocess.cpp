@@ -131,7 +131,7 @@ namespace QuantLib {
             }
             return res;
         } else {
-            QL_FAIL("not implemented");
+            return discretization_->drift(*this, t0, x0, dt);
         }
     }
 
