@@ -182,15 +182,16 @@ namespace QuantLib {
             ext::shared_ptr<path_generator_type> controlPG = 
                 this->controlPathGenerator();
 
-            this->mcModel_ =
-                ext::shared_ptr<MonteCarloModel<MC, RNG, S>>(new MonteCarloModel<MC, RNG, S>(
-                    pathGenerator(), this->pathPricer(), stats_type(), this->antitheticVariate_,
-                    controlPP, controlVariateValue, controlPG, this->cachedPathGeneration_));
+            this->mcModel_ = ext::make_shared<MonteCarloModel<MC, RNG, S>>(
+                pathGenerator(), this->pathPricer(), stats_type(), this->antitheticVariate_,
+                controlPP, controlVariateValue, controlPG, this->cachedPathGeneration_);
         } else {
-            this->mcModel_ =
-                ext::shared_ptr<MonteCarloModel<MC, RNG, S>>(new MonteCarloModel<MC, RNG, S>(
-                    pathGenerator(), this->pathPricer(), S(), this->antitheticVariate_, {}, {}, {},
-                    this->cachedPathGeneration_));
+            this->mcModel_ = ext::make_shared<MonteCarloModel<MC, RNG, S>>(
+                pathGenerator(), this->pathPricer(), S(), this->antitheticVariate_,
+                ext::shared_ptr<typename MC<RNG>::path_pricer_type>(),
+                typename MonteCarloModel<MC, RNG, S>::result_type(),
+                ext::shared_ptr<typename MC<RNG>::path_generator_type>(),
+                this->cachedPathGeneration_);
         }
 
         if (requiredTolerance != Null<Real>()) {

@@ -113,9 +113,8 @@ namespace QuantLib {
             TimeGrid grid = this->timeGrid();
             typename RNG::rsg_type gen =
                 RNG::make_sequence_generator(dimensions*(grid.size()-1),seed_);
-            return ext::shared_ptr<path_generator_type>(
-                         new path_generator_type(process_, grid,
-                                                 gen, brownianBridge_));
+            return ext::make_shared<path_generator_type>(process_, grid,
+                                                 gen, brownianBridge_);
         }
         Real controlVariateValue() const override;
         // data members
@@ -143,7 +142,7 @@ namespace QuantLib {
         Size timeSteps,
         Size timeStepsPerYear,
         bool includeExerciseDate)
-    : McSimulation<MC, RNG, S>(antitheticVariate, controlVariate, true), process_(std::move(process)),
+        : McSimulation<MC, RNG, S>(antitheticVariate, controlVariate, true), process_(std::move(process)),
       requiredSamples_(requiredSamples), maxSamples_(maxSamples), timeSteps_(timeSteps),
       timeStepsPerYear_(timeStepsPerYear), requiredTolerance_(requiredTolerance),
       brownianBridge_(brownianBridge), seed_(seed), includeExerciseDate_(includeExerciseDate) {
