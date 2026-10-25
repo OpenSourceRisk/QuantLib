@@ -66,9 +66,11 @@ namespace QuantLib {
                        Size maxSamples) const;
       protected:
         McSimulation(bool antitheticVariate,
-                     bool controlVariate)
+                     bool controlVariate,
+                     bool cachedPathGeneration = false)
         : antitheticVariate_(antitheticVariate),
-          controlVariate_(controlVariate) {}
+          controlVariate_(controlVariate),
+          cachedPathGeneration_(cachedPathGeneration) {}
         virtual ext::shared_ptr<path_pricer_type> pathPricer() const = 0;
         virtual ext::shared_ptr<path_generator_type> pathGenerator()
                                                                    const = 0;
@@ -95,7 +97,7 @@ namespace QuantLib {
         }
         
         mutable ext::shared_ptr<MonteCarloModel<MC,RNG,S> > mcModel_;
-        bool antitheticVariate_, controlVariate_;
+        bool antitheticVariate_, controlVariate_, cachedPathGeneration_;
     };
 
 
@@ -181,17 +183,14 @@ namespace QuantLib {
                 this->controlPathGenerator();
 
             this->mcModel_ =
-                ext::shared_ptr<MonteCarloModel<MC,RNG,S> >(
-                    new MonteCarloModel<MC,RNG,S>(
-                           pathGenerator(), this->pathPricer(), stats_type(),
-                           this->antitheticVariate_, controlPP,
-                           controlVariateValue, controlPG));
+                ext::shared_ptr<MonteCarloModel<MC, RNG, S>>(new MonteCarloModel<MC, RNG, S>(
+                    pathGenerator(), this->pathPricer(), stats_type(), this->antitheticVariate_,
+                    controlPP, controlVariateValue, controlPG, this->cachedPathGeneration_));
         } else {
             this->mcModel_ =
-                ext::shared_ptr<MonteCarloModel<MC,RNG,S> >(
-                    new MonteCarloModel<MC,RNG,S>(
-                           pathGenerator(), this->pathPricer(), S(),
-                           this->antitheticVariate_));
+                ext::shared_ptr<MonteCarloModel<MC, RNG, S>>(new MonteCarloModel<MC, RNG, S>(
+                    pathGenerator(), this->pathPricer(), S(), this->antitheticVariate_, {}, {}, {},
+                    this->cachedPathGeneration_));
         }
 
         if (requiredTolerance != Null<Real>()) {
