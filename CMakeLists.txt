@@ -5,14 +5,14 @@ cmake_policy(SET CMP0091 NEW)
 
 # Version info
 set(QUANTLIB_VERSION_MAJOR 1)
-set(QUANTLIB_VERSION_MINOR 41)
+set(QUANTLIB_VERSION_MINOR 42)
 set(QUANTLIB_VERSION_PATCH 0)
 set(QUANTLIB_VERSION ${QUANTLIB_VERSION_MAJOR}.${QUANTLIB_VERSION_MINOR}.${QUANTLIB_VERSION_PATCH})
 
 # Project Info
 set(PACKAGE_NAME          "QuantLib")
-set(PACKAGE_VERSION       "1.41")
-set(PACKAGE_VERSION_HEX   "0x014100f0")
+set(PACKAGE_VERSION       "1.42.1")
+set(PACKAGE_VERSION_HEX   "0x014201f0")
 set(PACKAGE_STRING        "${PACKAGE_NAME} ${PACKAGE_VERSION}")
 set(PACKAGE_TARNAME       "${PACKAGE_NAME}-${PACKAGE_VERSION}")
 set(PACKAGE_BUGREPORT     "https://github.com/lballabio/QuantLib/issues/")
@@ -175,7 +175,7 @@ endif()
 if (NOT DEFINED QL_BOOST_COMPONENTS)
     # Boost thread and unit_test_framework needed for tests and benchmark
     if (QL_BUILD_TEST_SUITE OR QL_BUILD_BENCHMARK)
-        set(QL_BOOST_COMPONENTS thread unit_test_framework)
+        set(QL_BOOST_COMPONENTS thread unit_test_framework filesystem)
     else()
         set(QL_BOOST_COMPONENTS thread)
     endif()
@@ -184,7 +184,7 @@ if (CMAKE_CXX_COMPILER STREQUAL "icpx")
     find_package(IntelDPCPP REQUIRED)
 endif()
 
-find_package(Boost ${QL_BOOST_VERSION} REQUIRED)
+find_package(Boost ${QL_BOOST_VERSION} REQUIRED COMPONENTS ${QL_BOOST_COMPONENTS})
 
 # Do not warn about Boost versions higher than 1.58.0
 set(Boost_NO_WARN_NEW_VERSIONS ON)

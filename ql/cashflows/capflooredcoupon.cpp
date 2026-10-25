@@ -31,7 +31,7 @@ namespace QuantLib {
                          underlying->nominal(),
                          underlying->accrualStartDate(),
                          underlying->accrualEndDate(),
-                         underlying->fixingDays(),
+                         underlying->fixingDate(),
                          underlying->index(),
                          underlying->gearing(),
                          underlying->spread(),
@@ -39,7 +39,8 @@ namespace QuantLib {
                          underlying->referencePeriodEnd(),
                          underlying->dayCounter(),
                          underlying->isInArrears(),
-                         underlying->exCouponDate()),
+                         underlying->exCouponDate(),
+                         underlying->fixingConvention()),
       underlying_(underlying) {
 
         if (gearing_ > 0) {
@@ -98,6 +99,14 @@ namespace QuantLib {
             capletRate = underlying_->pricer()->capletRate(effectiveCap());
         rate_ =  swapletRate + floorletRate - capletRate;
         additionalResults_ = underlying_->additionalResults();
+    }
+
+    Date CappedFlooredCoupon::fixingDate() const {
+        return underlying_->fixingDate();
+    }
+
+    Natural CappedFlooredCoupon::fixingDays() const {
+        return underlying_->fixingDays();
     }
 
     Rate CappedFlooredCoupon::rate() const {

@@ -61,7 +61,8 @@ namespace QuantLib {
                           const std::variant<Real, Handle<Quote>>& convexityAdjustment = 0.0,
                           Futures::Type type = Futures::IMM,
                           Pillar::Choice pillarChoice = Pillar::LastRelevantDate,
-                          const Date& customPillarDate = Date());
+                          const Date& customPillarDate = Date(),
+                          bool allowCustomPillarAfterLatestRelevantDate = false);
         FuturesRateHelper(const std::variant<Real, Handle<Quote>>& price,
                           const Date& iborStartDate,
                           const Date& iborEndDate,
@@ -69,14 +70,16 @@ namespace QuantLib {
                           const std::variant<Real, Handle<Quote>>& convexityAdjustment = 0.0,
                           Futures::Type type = Futures::IMM,
                           Pillar::Choice pillarChoice = Pillar::LastRelevantDate,
-                          const Date& customPillarDate = Date());
+                          const Date& customPillarDate = Date(),
+                          bool allowCustomPillarAfterLatestRelevantDate = false);
         FuturesRateHelper(const std::variant<Real, Handle<Quote>>& price,
                           const Date& iborStartDate,
                           const ext::shared_ptr<IborIndex>& iborIndex,
                           const std::variant<Real, Handle<Quote>>& convexityAdjustment = 0.0,
                           Futures::Type type = Futures::IMM,
                           Pillar::Choice pillarChoice= Pillar::LastRelevantDate,
-                          const Date& customPillarDate = Date());
+                          const Date& customPillarDate = Date(),
+                          bool allowCustomPillarAfterLatestRelevantDate = false);
         //! \name RateHelper interface
         //@{
         Real impliedQuote() const override;
@@ -97,6 +100,7 @@ namespace QuantLib {
         Handle<Quote> convAdj_;
         DayCounter dayCounter_;
         Pillar::Choice pillarChoice_;
+        bool allowCustomPillarAfterLatestRelevantDate_;
     };
 
 
@@ -154,13 +158,15 @@ namespace QuantLib {
                       const DayCounter& dayCounter,
                       Pillar::Choice pillar = Pillar::LastRelevantDate,
                       Date customPillarDate = Date(),
-                      bool useIndexedCoupon = true);
+                      bool useIndexedCoupon = true,
+                      bool endDateFromStart = false);
         FraRateHelper(const std::variant<Rate, Handle<Quote>>& rate,
                       Natural monthsToStart,
                       const ext::shared_ptr<IborIndex>& iborIndex,
                       Pillar::Choice pillar = Pillar::LastRelevantDate,
                       Date customPillarDate = Date(),
-                      bool useIndexedCoupon = true);
+                      bool useIndexedCoupon = true,
+                      bool endDateFromStart = false);
         FraRateHelper(const std::variant<Rate, Handle<Quote>>& rate,
                       Period periodToStart,
                       Natural lengthInMonths,
@@ -171,20 +177,23 @@ namespace QuantLib {
                       const DayCounter& dayCounter,
                       Pillar::Choice pillar = Pillar::LastRelevantDate,
                       Date customPillarDate = Date(),
-                      bool useIndexedCoupon = true);
+                      bool useIndexedCoupon = true,
+                      bool endDateFromStart = false);
         FraRateHelper(const std::variant<Rate, Handle<Quote>>& rate,
                       Period periodToStart,
                       const ext::shared_ptr<IborIndex>& iborIndex,
                       Pillar::Choice pillar = Pillar::LastRelevantDate,
                       Date customPillarDate = Date(),
-                      bool useIndexedCoupon = true);
+                      bool useIndexedCoupon = true,
+                      bool endDateFromStart = false);
         FraRateHelper(const std::variant<Rate, Handle<Quote>>& rate,
                       Natural immOffsetStart,
                       Natural immOffsetEnd,
                       const ext::shared_ptr<IborIndex>& iborIndex,
                       Pillar::Choice pillar = Pillar::LastRelevantDate,
                       Date customPillarDate = Date(),
-                      bool useIndexedCoupon = true);
+                      bool useIndexedCoupon = true,
+                      bool endDateFromStart = false);
         FraRateHelper(const std::variant<Rate, Handle<Quote>>& rate,
                       Date startDate,
                       Date endDate,
@@ -212,6 +221,7 @@ namespace QuantLib {
         ext::shared_ptr<IborIndex> iborIndex_;
         RelinkableHandle<YieldTermStructure> termStructureHandle_;
         bool useIndexedCoupon_;
+        bool endDateFromStart_;
         Real spanningTime_;
     };
 
