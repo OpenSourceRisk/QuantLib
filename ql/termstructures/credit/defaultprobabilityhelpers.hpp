@@ -124,31 +124,31 @@ namespace QuantLib {
         CdsHelper(const std::variant<Rate, Handle<Quote>>& quote,
                   const Period& tenor,
                   Integer settlementDays,
-                  const Calendar& calendar,
+                  Calendar calendar,
                   Frequency frequency,
                   BusinessDayConvention paymentConvention,
                   DateGeneration::Rule rule,
-                  const DayCounter& dayCounter,
+                  DayCounter dayCounter,
                   Real recoveryRate,
                   const Handle<YieldTermStructure>& discountCurve,
                   bool settlesAccrual = true,
                   CreditDefaultSwap::ProtectionPaymentTime protectionPaymentTime =
                       CreditDefaultSwap::ProtectionPaymentTime::atDefault,
                   const Date& startDate = Date(),
-                  const DayCounter& lastPeriodDayCounter = DayCounter(),
+                  DayCounter lastPeriodDayCounter = DayCounter(),
                   bool rebatesAccrual = true,
                   CreditDefaultSwap::PricingModel model = CreditDefaultSwap::Midpoint);
 
         CdsHelper(const std::variant<Rate, Handle<Quote>>& quote,
                   Schedule schedule,
-                  const DayCounter& dayCounter,
+                  DayCounter dayCounter,
                   Real recoveryRate,
                   const Handle<YieldTermStructure>& discountCurve,
                   CreditDefaultSwap::PricingModel model = CreditDefaultSwap::Midpoint,
                   bool settlesAccrual = true,
                   CreditDefaultSwap::ProtectionPaymentTime protectionPaymentTime =
                       CreditDefaultSwap::ProtectionPaymentTime::atDefault,
-                  const DayCounter& lastPeriodDayCounter = DayCounter(),
+                  DayCounter lastPeriodDayCounter = DayCounter(),
                   bool rebatesAccrual = true);
 
 
