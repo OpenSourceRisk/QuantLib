@@ -32,24 +32,11 @@
 #include <ql/utilities/null.hpp>
 #include <ql/shared_ptr.hpp>
 #include <ql/optional.hpp>
-#include <boost/variant.hpp>
+#include <utility>
+#include <variant>
 #include <vector>
 
 namespace QuantLib {
-
-    struct BondPriceGetter : boost::static_visitor<const Bond::Price&> {
-        BondPriceGetter() {}
-        const Bond::Price& operator()(const Bond::Price& p) const { return p; }
-        const Bond::Price& operator()(const InterestRate& p) const { 
-            QL_FAIL("Must be a Bond::Price");
-        }
-    };
-
-    struct InterestRateGetter : boost::static_visitor<const InterestRate&> {
-        InterestRateGetter() {}
-        const InterestRate& operator()(const Bond::Price& p) const { QL_FAIL("Must be a Bond::Price"); }
-        const InterestRate& operator()(const InterestRate& p) const { return p; }
-    };
 
     //! %instrument callability
     class Callability : public Event {
@@ -57,8 +44,8 @@ namespace QuantLib {
         //! type of the callability
         enum Type { Call, Put };
 
-        Callability(boost::variant<Bond::Price, InterestRate> variable, Type type, const Date& date)
-        : variable_(variable), type_(type), date_(date) {}
+        Callability(std::variant<Bond::Price, InterestRate> variable, Type type, const Date& date)
+        : variable_(std::move(variable)), type_(type), date_(date) {}
 
         Callability(const Bond::Price& price, Type type, const Date& date)
         : variable_(price), type_(type), date_(date) {}
@@ -68,16 +55,23 @@ namespace QuantLib {
 
         const Bond::Price& price() const {
             QL_REQUIRE(variable_, "no bond price given");
-            return boost::apply_visitor(BondPriceGetter(), *variable_);
+            const auto* price = std::get_if<Bond::Price>(&*variable_);
+            QL_REQUIRE(price, "Must be a Bond::Price");
+            return *price;
         }
+
         const InterestRate& yield() const {
             QL_REQUIRE(variable_, "no yield given");
-            return boost::apply_visitor(InterestRateGetter(), *variable_);
+            const auto* yield = std::get_if<InterestRate>(&*variable_);
+            QL_REQUIRE(yield, "Must be a InterestRate");
+            return *yield;
         }
-        const bool isBondPrice() const { 
+
+        const bool isBondPrice() const {
             QL_REQUIRE(variable_, "no bond price or yield given");
-            return (*variable_).which() == 0;
+            return variable_->index() == 0;
         }
+
         Type type() const { return type_; }
         //! \name Event interface
         //@{
@@ -88,7 +82,7 @@ namespace QuantLib {
         void accept(AcyclicVisitor&) override;
         //@}
       private:
-        QuantLib::ext::optional<boost::variant<Bond::Price, InterestRate>> variable_;
+        ext::optional<std::variant<Bond::Price, InterestRate>> variable_;
         // QuantLib-v1.30:
         ext::optional<Bond::Price> price_;
         Type type_;
