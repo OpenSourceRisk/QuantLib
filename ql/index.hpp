@@ -129,7 +129,7 @@ namespace QuantLib {
     }
 
     inline Real Index::pastFixing(const Date& fixingDate) const {
-        QL_REQUIRE(isValidFixingDate(fixingDate), fixingDate << " is not a valid fixing date");
+        QL_REQUIRE(isValidFixingDate(fixingDate), fixingDate << " is not a valid fixing date for " << name());
         return timeSeries()[fixingDate];
     }
 
