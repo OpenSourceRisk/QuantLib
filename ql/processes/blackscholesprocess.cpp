@@ -81,7 +81,9 @@ namespace QuantLib {
             res = riskFreeRate_->forwardRate(t, t1, Continuous, NoFrequency, true).rate() -
                   dividendYield_->forwardRate(t, t1, Continuous, NoFrequency, true).rate() -
                   0.5 * sigma * sigma;
-            driftCache_.add(res, t);
+            if(isStrikeIndependent_) {
+                driftCache_.add(res, t);
+            }
         } else {
             res = driftCache_.get(t);
         }
@@ -110,6 +112,11 @@ namespace QuantLib {
         diffusionCache_ = PathIndependentCache<Real>(numberOfTimeSteps);
     }
 
+    void GeneralizedBlackScholesProcess::suspendCaching(const bool suspend) const {
+        driftCache_.suspendCaching(suspend);
+        diffusionCache_.suspendCaching(suspend);
+    }
+
     Real GeneralizedBlackScholesProcess::expectation(Time t0,
                                                      Real x0,
                                                      Time dt) const {
@@ -117,15 +124,14 @@ namespace QuantLib {
         localVolatility(); // trigger update
         if (isStrikeIndependent_ && !forceDiscretization_) {
             // exact value for curves
-            if (!driftCache_.ready()) {
-                Real mu =
-                    dt * (riskFreeRate_->forwardRate(t0, t0 + dt, Continuous, NoFrequency, true)
-                              .rate() -
-                          dividendYield_->forwardRate(t0, t0 + dt, Continuous, NoFrequency, true)
-                              .rate()) -
-                    0.5 * variance(t0, x0, dt);
+            if(!driftCache_.ready()) {
+                Real mu = dt *
+                          (riskFreeRate_->forwardRate(t0, t0 + dt, Continuous, NoFrequency, true)
+                               .rate() -
+                           dividendYield_->forwardRate(t0, t0 + dt, Continuous, NoFrequency, true)
+                           .rate()) - 0.5 * variance(t0,x0,dt);
                 res = x0 * std::exp(mu);
-                driftCache_.add(mu, t0, dt);
+                driftCache_.add(mu,t0,dt);
             } else {
                 res = x0 * std::exp(driftCache_.get(t0, dt));
             }
@@ -140,7 +146,8 @@ namespace QuantLib {
         if(isStrikeIndependent_ && !forceDiscretization_) {
             // exact value for curves
             return std::sqrt(variance(t0,x0,dt));
-        } else {
+        }
+        else{
             return discretization_->diffusion(*this,t0,x0,dt);
         }
     }

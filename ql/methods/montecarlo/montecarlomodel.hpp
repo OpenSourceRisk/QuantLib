@@ -72,8 +72,7 @@ namespace QuantLib {
         : pathGenerator_(std::move(pathGenerator)), pathPricer_(std::move(pathPricer)),
           sampleAccumulator_(std::move(sampleAccumulator)), isAntitheticVariate_(antitheticVariate),
           cvPathPricer_(std::move(cvPathPricer)), cvOptionValue_(cvOptionValue),
-          cvPathGenerator_(std::move(cvPathGenerator)),
-          cachedPathGeneration_(cachedPathGeneration) {
+          cvPathGenerator_(std::move(cvPathGenerator)), cachedPathGeneration_(cachedPathGeneration) {
             isControlVariate_ = static_cast<bool>(cvPathPricer_);
         }
         void addSamples(Size samples);
@@ -98,10 +97,14 @@ namespace QuantLib {
                 if (t->cachedPathGeneration_)
                     t->pathGenerator_->initCache();
             }
-            ~CacheEnabler() { t->pathGenerator_->disableCache(); }
+            ~CacheEnabler() {
+                if (t->cachedPathGeneration_)
+                    t->pathGenerator_->disableCache();
+            }
             MonteCarloModel<MC, RNG, S>* t;
         } enabler(this);
         for (Size j = 1; j <= samples; j++) {
+
             const sample_type& path = pathGenerator_->next();
             result_type price = (*pathPricer_)(path.value);
 
