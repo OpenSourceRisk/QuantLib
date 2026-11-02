@@ -2452,9 +2452,6 @@ if (QL_USE_PCH)
     target_precompile_headers(ql_library PUBLIC ${QL_PCH_HEADERS})
 endif()
 
-target_compile_definitions(ql_library PRIVATE
-    QL_COMPILATION)
-
 # CMAKE_CXX_STANDARD is always set in top-level CMakeLists
 target_compile_features(ql_library PUBLIC
     cxx_std_${CMAKE_CXX_STANDARD})  
