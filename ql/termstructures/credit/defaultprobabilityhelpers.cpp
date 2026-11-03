@@ -102,6 +102,10 @@ namespace QuantLib {
                          DayCounter lastPeriodDayCounter,
                          bool rebatesAccrual)
     : RelativeDateDefaultProbabilityHelper(quote), settlementDays_(0),
+      calendar_(schedule.calendar()),
+      frequency_(schedule.hasTenor() ? schedule.tenor().frequency() : NoFrequency),
+      paymentConvention_(schedule.businessDayConvention()),
+      rule_(schedule.hasRule() ? schedule.rule() : DateGeneration::Backward),
       dayCounter_(std::move(dayCounter)), recoveryRate_(recoveryRate),
       discountCurve_(discountCurve), settlesAccrual_(settlesAccrual),
       protectionPaymentTime_(protectionPaymentTime), lastPeriodDC_(std::move(lastPeriodDayCounter)),
