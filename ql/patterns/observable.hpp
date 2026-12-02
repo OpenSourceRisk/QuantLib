@@ -51,6 +51,86 @@ namespace std {
 
 #endif
 
+#ifdef QL_ENABLE_THREAD_SAFE_OBSERVER_PATTERN
+#include <mutex>
+#endif
+
+namespace QuantLib {
+
+    /*!
+        Interface for work that should be performed after an observer notification cascade completes.
+
+        This interface is intended to be implemented by Observer subclasses that need to defer work until the current
+        notification cascade has completed. Such an Observer can call `Observer::registerNotificationFinalizer()` from
+        `update()`. Registered finalizers are deduplicated and their `finalizeNotification()` method is invoked once 
+        after the outermost `Observable::notifyObservers()` call has completed.
+
+        A finalizer may itself trigger further notifications. Finalizers registered during such notifications are 
+        processed in a subsequent finalization pass, without recursively invoking the finalizer processing.
+
+        NotificationFinalizer uses a proxy so that a queued finalizer can safely be destroyed before its finalization 
+        callback is reached.
+    */
+    class NotificationFinalizer {
+    private:
+        class Proxy {
+        public:
+            explicit Proxy(NotificationFinalizer* finalizer) : finalizer_(finalizer) {}
+
+            void finalizeNotification() const {
+#ifdef QL_ENABLE_THREAD_SAFE_OBSERVER_PATTERN
+                std::lock_guard<std::recursive_mutex> lock(mutex_);
+#endif
+                if (finalizer_)
+                    finalizer_->finalizeNotification();
+            }
+
+            void deactivate() {
+#ifdef QL_ENABLE_THREAD_SAFE_OBSERVER_PATTERN
+                std::lock_guard<std::recursive_mutex> lock(mutex_);
+#endif
+                finalizer_ = nullptr;
+            }
+
+        private:
+#ifdef QL_ENABLE_THREAD_SAFE_OBSERVER_PATTERN
+            mutable std::recursive_mutex mutex_;
+#endif
+            NotificationFinalizer* finalizer_;
+        };
+
+        ext::shared_ptr<Proxy> proxy() {
+            return proxy_;
+        }
+
+        ext::shared_ptr<Proxy> proxy_;
+
+        friend class Observer;
+        friend class ObservableSettings;
+
+    public:
+        NotificationFinalizer()
+            : proxy_(ext::make_shared<Proxy>(this)) {}
+
+        // A copied finalizer must not share the source object's proxy.
+        NotificationFinalizer(const NotificationFinalizer&)
+            : proxy_(ext::make_shared<Proxy>(this)) {}
+
+        // Keep this object's existing proxy, if it has one.
+        NotificationFinalizer& operator=(const NotificationFinalizer&) {
+            return *this;
+        }
+
+        virtual ~NotificationFinalizer() {
+            if (proxy_)
+                proxy_->deactivate();
+        }
+
+        virtual void finalizeNotification() = 0;
+    };
+
+}
+
 #ifndef QL_ENABLE_THREAD_SAFE_OBSERVER_PATTERN
 
 namespace QuantLib {
@@ -88,6 +168,7 @@ namespace QuantLib {
     class ObservableSettings : public Singleton<ObservableSettings> {
         friend class Singleton<ObservableSettings>;
         friend class Observable;
+        friend class Observer;
       public:
         void disableUpdates(bool deferred=false) {
             updatesEnabled_  = false;
@@ -112,6 +193,26 @@ namespace QuantLib {
 
         bool updatesEnabled_ = true, updatesDeferred_ = false;
         bool runningDeferredUpdates_ = false;
+
+        // NotificationFinalizer elements.
+        typedef std::set<ext::shared_ptr<NotificationFinalizer::Proxy>> finalizer_set_type;
+        struct NotificationState {
+            // Depth of nested Observable::notifyObservers() calls.
+            Size depth = 0;
+            // Prevent recursive execution of finalizers.
+            // Finalizers registered while finalization is running are picked up by the next pass.
+            bool runningFinalizers = false;
+            // Finalizers registered during the current notification cascade.
+            finalizer_set_type finalizers;
+        };
+
+        NotificationState& notificationState();
+        void registerNotificationFinalizer(const ext::shared_ptr<NotificationFinalizer::Proxy>& finalizerProxy);
+        void beginNotification();
+        void endNotification();
+        void runNotificationFinalizers();
+
+        NotificationState notificationState_;
     };
 
     //! Object that gets notified when a given observable changes
@@ -153,6 +254,9 @@ namespace QuantLib {
           this method ensures an update of such nested observers. It
           should be implemented in derived classes whenever applicable */
         virtual void deepUpdate();
+
+      protected:
+        void registerNotificationFinalizer();
 
       private:
         set_type observables_;
@@ -276,7 +380,6 @@ namespace QuantLib {
 #include <boost/smart_ptr/owner_less.hpp>
 #endif
 #include <atomic>
-#include <mutex>
 #include <set>
 #include <thread>
 
@@ -324,6 +427,9 @@ namespace QuantLib {
           this method ensures an update of such nested observers. It
           should be implemented in derived classes whenever applicable */
         virtual void deepUpdate();
+
+      protected:
+        void registerNotificationFinalizer();
 
       private:
 
@@ -409,6 +515,7 @@ namespace QuantLib {
     class ObservableSettings : public Singleton<ObservableSettings> {
         friend class Singleton<ObservableSettings>;
         friend class Observable;
+        friend class Observer;
 
       public:
         void disableUpdates(bool deferred=false) {
@@ -440,6 +547,20 @@ namespace QuantLib {
 
         enum UpdateType { UpdatesDisabled = 0, UpdatesEnabled = 1, UpdatesDeferred = 2} ;
         std::atomic<int> updatesType_;
+
+        // NotificationFinalizer elements.
+        typedef std::set<ext::shared_ptr<NotificationFinalizer::Proxy>> finalizer_set_type;
+        struct NotificationState {
+            Size depth = 0;
+            bool runningFinalizers = false;
+            finalizer_set_type finalizers;
+        };
+
+        NotificationState& notificationState();
+        void registerNotificationFinalizer(const ext::shared_ptr<NotificationFinalizer::Proxy>& finalizerProxy);
+        void beginNotification();
+        void endNotification();
+        void runNotificationFinalizers();
     };
 
 

@@ -58,6 +58,8 @@ namespace QuantLib {
         Real modelValue() const override;
         Real blackPrice(Real volatility) const override;
         Time maturity() const  { calculate(); return tau_; }
+        ext::shared_ptr<VanillaOption> option() const { return option_; }
+
       private:
         const Period maturity_;
         const Calendar calendar_;

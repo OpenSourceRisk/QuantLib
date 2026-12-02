@@ -2058,6 +2058,7 @@ set(QL_HEADERS
     processes/coxingersollrossprocess.hpp
     processes/squarerootprocess.hpp
     processes/stochasticprocessarray.hpp
+    processes/pathindependentcache.hpp
     quote.hpp
     quotes/compositequote.hpp
     quotes/deltavolquote.hpp
@@ -2432,26 +2433,24 @@ set_target_properties(ql_library PROPERTIES
     SOVERSION ${QUANTLIB_VERSION_MAJOR})
 
 if (QL_USE_PCH)
-    target_precompile_headers(ql_library
-        PUBLIC
-            $<BUILD_INTERFACE:<ql/any.hpp$<ANGLE-R>>
-            $<BUILD_INTERFACE:<ql/errors.hpp$<ANGLE-R>>
-            $<BUILD_INTERFACE:<ql/index.hpp$<ANGLE-R>>
-            $<BUILD_INTERFACE:<ql/indexes/indexmanager.hpp$<ANGLE-R>>
-            $<BUILD_INTERFACE:<ql/instrument.hpp$<ANGLE-R>>
-            $<BUILD_INTERFACE:<ql/indexes/interestrateindex.hpp$<ANGLE-R>>
-            $<BUILD_INTERFACE:<ql/math/array.hpp$<ANGLE-R>>
-            $<BUILD_INTERFACE:<ql/math/interpolations/cubicinterpolation.hpp$<ANGLE-R>>
-            $<BUILD_INTERFACE:<ql/math/matrix.hpp$<ANGLE-R>,>
-            $<BUILD_INTERFACE:<ql/methods/finitedifferences/operators/fdmlinearop.hpp$<ANGLE-R>>
-            $<BUILD_INTERFACE:<ql/patterns/observable.hpp$<ANGLE-R>>
-            $<BUILD_INTERFACE:<ql/qldefines.hpp$<ANGLE-R>>
-            $<BUILD_INTERFACE:<ql/termstructure.hpp$<ANGLE-R>>
+    set(QL_PCH_HEADERS
+        $<BUILD_INTERFACE:<ql/any.hpp$<ANGLE-R>>
+        $<BUILD_INTERFACE:<ql/errors.hpp$<ANGLE-R>>
+        $<BUILD_INTERFACE:<ql/index.hpp$<ANGLE-R>>
+        $<BUILD_INTERFACE:<ql/indexes/indexmanager.hpp$<ANGLE-R>>
+        $<BUILD_INTERFACE:<ql/instrument.hpp$<ANGLE-R>>
+        $<BUILD_INTERFACE:<ql/indexes/interestrateindex.hpp$<ANGLE-R>>
+        $<BUILD_INTERFACE:<ql/math/array.hpp$<ANGLE-R>>
+        $<BUILD_INTERFACE:<ql/math/interpolations/cubicinterpolation.hpp$<ANGLE-R>>
+        $<BUILD_INTERFACE:<ql/math/matrix.hpp$<ANGLE-R>>
+        $<BUILD_INTERFACE:<ql/methods/finitedifferences/operators/fdmlinearop.hpp$<ANGLE-R>>
+        $<BUILD_INTERFACE:<ql/patterns/observable.hpp$<ANGLE-R>>
+        $<BUILD_INTERFACE:<ql/qldefines.hpp$<ANGLE-R>>
+        $<BUILD_INTERFACE:<ql/termstructure.hpp$<ANGLE-R>>
     )
-endif()
 
-target_compile_definitions(ql_library PRIVATE
-    QL_COMPILATION)
+    target_precompile_headers(ql_library PUBLIC ${QL_PCH_HEADERS})
+endif()
 
 # CMAKE_CXX_STANDARD is always set in top-level CMakeLists
 target_compile_features(ql_library PUBLIC

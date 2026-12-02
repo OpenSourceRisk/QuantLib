@@ -29,15 +29,48 @@ namespace QuantLib {
     DiscountingSwapEngine::DiscountingSwapEngine(
         Handle<YieldTermStructure> discountCurve,
         const ext::optional<bool>& includeSettlementDateFlows,
-        Date settlementDate,
-        Date npvDate,
+        std::variant<std::monostate, Date, Period> settlementDate,
+        std::variant<std::monostate, Date, Period> npvDate,
+        const Calendar& settlementCalendar,
         const Handle<Quote>& npvFxConversion)
     : discountCurve_(std::move(discountCurve)),
-      includeSettlementDateFlows_(includeSettlementDateFlows), settlementDate_(settlementDate),
-      npvDate_(npvDate), npvFxConversion_(npvFxConversion) {
+      includeSettlementDateFlows_(includeSettlementDateFlows),
+      settlementDate_(std::move(settlementDate)), npvDate_(std::move(npvDate)),
+      settlementCalendar_(settlementCalendar), npvFxConversion_(npvFxConversion) {
         registerWith(discountCurve_);
         registerWith(npvFxConversion_);
     }
+
+    namespace {
+        template <class... Ts>
+        struct overloaded : Ts... {
+            using Ts::operator()...;
+        };
+        template <class... Ts>
+        overloaded(Ts...) -> overloaded<Ts...>;
+        void setDate(Date& d,
+                     const std::variant<std::monostate, Date, Period>& p,
+                     const Date& ref,
+                     const Calendar& cal,
+                     const std::string& s) {
+            std::visit(
+                overloaded{
+                    [&d, &ref](const std::monostate&) { d = ref; },
+                    [&d, &ref, &s](const Date& p) {
+                        d = p == Date() ? ref : p;
+                        QL_REQUIRE(d >= ref, s + " (" << d
+                                                      << ") before discount curve reference date ("
+                                                      << ref << ")");
+                    },
+                    [&d, &ref, &cal, &s](const Period& p) {
+                        d = cal.empty() ? ref + p : cal.advance(ref, p);
+                        QL_REQUIRE(d >= ref, s + " (" << d
+                                                      << ") before discount curve reference date ("
+                                                      << ref << ")");
+                    }},
+                p);
+        }
+    } // namespace
 
     void DiscountingSwapEngine::calculate() const {
         QL_REQUIRE(!discountCurve_.empty(),
@@ -48,23 +81,11 @@ namespace QuantLib {
 
         Date refDate = discountCurve_->referenceDate();
 
-        Date settlementDate = settlementDate_;
-        if (settlementDate_==Date()) {
-            settlementDate = refDate;
-        } else {
-            QL_REQUIRE(settlementDate>=refDate,
-                       "settlement date (" << settlementDate << ") before "
-                       "discount curve reference date (" << refDate << ")");
-        }
+        Date settlementDate;
 
-        results_.valuationDate = npvDate_;
-        if (npvDate_==Date()) {
-            results_.valuationDate = refDate;
-        } else {
-            QL_REQUIRE(npvDate_>=refDate,
-                       "npv date (" << npvDate_  << ") before "
-                       "discount curve reference date (" << refDate << ")");
-        }
+        setDate(settlementDate, settlementDate_, refDate, settlementCalendar_, "settlement date");
+        setDate(results_.valuationDate, npvDate_, refDate, settlementCalendar_, "npv date");
+
         results_.npvDateDiscount = discountCurve_->discount(results_.valuationDate);
 
         Size n = arguments_.legs.size();
